@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>han-forensics · Project Breaking Ground (破土计划) Archival Forensics Bench</title>
+<meta name="description" content="Five deterministic computational philology engines for overseas Chinese manuscripts: IIIF print/manuscript triage, Guangyun 3,874-rime CP-SAT min-cut, [TPQ,TAQ] taboo dating, and 3D IAU 1976 28-mansion Luopan precession.">
+<meta property="og:title" content="han-forensics · Computational Philology & Archival Forensics Bench">
+<meta property="og:description" content="Turning mislabelled overseas manuscript scans into verified historical sources (533+ records across Wellcome, Berlin SBB, Oxford Bodleian, and BnF).">
+<meta property="og:image" content="https://y22t19053.github.io/han-forensics/hero_forensics_triptych.png">
+<style>
+:root {
+  --paper: #f5efe4;
+  --vellum: #ebe2d1;
+  --mat: #ded3be;
+  --ink: #1b1714;
+  --muted: #5b5145;
+  --cinnabar: #9b241c;
+  --bronze: #8b7355;
+  --rule: #bfb29c;
+  --serif: "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "Georgia", serif;
+  --mono: "Maple Mono CN", "JetBrains Mono", "Consolas", monospace;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  line-height: 1.58;
+  -webkit-font-smoothing: antialiased;
+}
+.folio {
+  max-width: 1220px;
+  margin: 20px auto 48px;
+  padding: 28px 34px 40px;
+  border: 2px solid var(--ink);
+  outline: 1px solid var(--rule);
+  outline-offset: 5px;
+  background: var(--paper);
+}
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cinnabar);
+  font-weight: 700;
+}
+h1 {
+  margin: 6px 0 10px;
+  font-size: clamp(1.6rem, 3vw, 2.42rem);
+  line-height: 1.18;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.lede {
+  margin: 0 0 18px;
+  font-size: 1.03rem;
+  color: #2b2520;
+  max-width: 960px;
+}
+.action-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: var(--vellum);
+  border: 1px solid var(--ink);
+  margin-bottom: 24px;
+}
+.cmd {
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  color: var(--ink);
+  word-break: break-all;
+}
+.btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+button, .link-btn {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  padding: 7px 12px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.12s, color 0.12s;
+}
+button:hover, .link-btn:hover, button.active {
+  background: var(--ink);
+  color: var(--paper);
+}
+button.cinnabar-btn {
+  background: var(--cinnabar);
+  color: #fff9f2;
+  border-color: var(--ink);
+  font-weight: 700;
+}
+button.cinnabar-btn:hover { background: #741913; }
+.metrics-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  margin-bottom: 28px;
+}
+.metric-cell {
+  padding: 12px 14px;
+  border-right: 1px solid var(--rule);
+}
+.metric-cell:last-child { border-right: none; }
+.metric-num {
+  font-family: var(--mono);
+  font-size: 1.32rem;
+  font-weight: 700;
+  color: var(--cinnabar);
+}
+.metric-lbl { font-size: 0.84rem; color: var(--muted); }
+h2 {
+  font-size: 1.25rem;
+  margin: 28px 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--ink);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+h2 span.sec-tag {
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-weight: 400;
+}
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1.06fr 0.94fr;
+  gap: 22px;
+  align-items: start;
+}
+.plate-frame {
+  border: 1px solid var(--ink);
+  background: var(--vellum);
+  padding: 12px;
+}
+.plate-viewport {
+  width: 100%;
+  height: 356px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--mat);
+  border: 1px solid var(--ink);
+  padding: 8px;
+}
+.plate-viewport img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  box-shadow: 0 2px 8px rgba(27, 23, 20, 0.16);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dossier-box {
+  border: 1px solid var(--ink);
+  background: var(--vellum);
+  padding: 16px 18px;
+}
+.kv {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.verdict-title {
+  font-size: 1.14rem;
+  font-weight: 700;
+  color: var(--cinnabar);
+  margin: 4px 0 10px;
+}
+.quote-cn {
+  border-left: 3px solid var(--cinnabar);
+  padding: 8px 12px;
+  margin: 10px 0;
+  background: var(--paper);
+  font-size: 0.95rem;
+}
+.svg-wrap {
+  border: 1px solid var(--ink);
+  background: var(--vellum);
+  padding: 12px;
+  text-align: center;
+}
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+  font-family: var(--mono);
+  font-size: 0.84rem;
+}
+input[type="range"] { flex: 1; accent-color: var(--cinnabar); }
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 12px 0;
+}
+label {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+select, input[type="number"] {
+  width: 100%;
+  padding: 7px 8px;
+  font-family: var(--serif);
+  font-size: 0.9rem;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  color: var(--ink);
+}
+.term-panel {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  background: #1d1916;
+  color: #efe6d5;
+  padding: 12px 14px;
+  border: 1px solid var(--ink);
+}
+.term-row {
+  display: grid;
+  grid-template-columns: 155px 1fr;
+  gap: 8px;
+  padding: 3px 0;
+  border-bottom: 1px dotted #3c342d;
+}
+.term-row:last-child { border-bottom: none; }
+.term-k { color: #bfb29c; }
+.term-v { color: #fff8ec; word-break: break-word; }
+.term-v.hi { color: #f29b8f; font-weight: 700; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.87rem;
+  margin-top: 12px;
+}
+th, td {
+  border: 1px solid var(--ink);
+  padding: 7px 9px;
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  background: var(--vellum);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+td.shelf-col {
+  white-space: nowrap;
+  font-family: var(--mono);
+  font-size: 0.79rem;
+}
+footer {
+  margin-top: 32px;
+  padding-top: 14px;
+  border-top: 2px solid var(--ink);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (max-width: 860px) {
+  .folio { margin: 6px; padding: 14px; outline: none; }
+  .metrics-bar { grid-template-columns: repeat(2, 1fr); }
+  .metric-cell:nth-child(2) { border-right: none; }
+  .metric-cell:nth-child(1), .metric-cell:nth-child(2) { border-bottom: 1px solid var(--rule); }
+  .grid-2 { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+  .plate-viewport { height: 268px; }
+  .term-row { grid-template-columns: 1fr; gap: 2px; padding: 5px 0; }
+  td.shelf-col { white-space: nowrap; font-size: 0.74rem; }
+}
+</style>
+</head>
+<body>
+<main class="folio">
+  <div class="eyebrow">Project Breaking Ground (破土计划) · Computational Philology &amp; Five-Arts Forensics · v1.2.0</div>
+  <h1>han-forensics — Turning Mislabelled Overseas Scans into Verified Primary Sources</h1>
+  <p class="lede">
+    Over 80% of one major European archive's "undated Chinese manuscripts" turned out upon codicological inspection to be printed woodblocks, an 1853 Hong Kong movable-type book, or Tang/Song stone rubbings—while an anti-Qing secret-society diploma lay mounted 180° upside-down. <strong>han-forensics</strong> pairs five deterministic Python engines (IIIF triage, <em>Guangyun</em> 3,874-rime CP-SAT minimum cut, reign/taboo chronology solver, Five-Arts materia medica scanner, and 3D IAU 1976 28-mansion precession) with primary-edition collation.
+  </p>
+
+  <div class="action-strip">
+    <div class="cmd">$ git clone https://github.com/y22t19053/han-forensics &amp;&amp; python -m unittest discover -s tests -v</div>
+    <div class="btn-group">
+      <a class="link-btn" href="https://github.com/y22t19053/han-forensics">GitHub Repository (AGPL-3.0)</a>
+      <a class="link-btn" href="https://github.com/y22t19053/open-silkroad-eastasian-rare-texts">Companion Vault v2.0 (29 Tracks)</a>
+      <a class="link-btn" href="https://doi.org/10.5281/zenodo.25128423">Zenodo DOI 10.5281/zenodo.25128423</a>
+    </div>
+  </div>
+
+  <section class="metrics-bar" aria-label="Empirical Verification Summary">
+    <div class="metric-cell">
+      <div class="metric-num">533+</div>
+      <div class="metric-lbl">Overseas records reconciled (Wellcome · Berlin SBB · Bodleian · BnF)</div>
+    </div>
+    <div class="metric-cell">
+      <div class="metric-num">49 / 60</div>
+      <div class="metric-lbl">Wellcome "undated MSS" proven to be prints + 2 Tang/Song rubbings</div>
+    </div>
+    <div class="metric-cell">
+      <div class="metric-num">65 / 4,465</div>
+      <div class="metric-lbl">Exact CP-SAT min-cut edges on Guangyun 3,874 rimes (0 contamination)</div>
+    </div>
+    <div class="metric-cell">
+      <div class="metric-num">365.2500°</div>
+      <div class="metric-lbl">28-mansion rim closure on Huizhou Luopan A642257 (0.00 residual)</div>
+    </div>
+  </section>
+
+  <h2>
+    <span>I. Interactive Primary-Scan Forensics Bench (馆藏原图翻转与破译台)</span>
+    <span class="sec-tag">BLADES 1 &amp; 4 · ZERO-EXIF ARCHIVAL PLATES (CC BY 4.0 / PDM 1.0)</span>
+  </h2>
+  <div class="grid-2">
+    <div class="plate-frame">
+      <div class="btn-group" style="margin-bottom:10px; justify-content:center;">
+        <button type="button" id="tab-or96" class="active" onclick="selectPlate('or96')">Plate I · Wellcome Or 96</button>
+        <button type="button" id="tab-sbb8255" onclick="selectPlate('sbb8255')">Plate II · Berlin 8255</button>
+        <button type="button" id="tab-sbb8070" onclick="selectPlate('sbb8070')">Plate III · Berlin 8070</button>
+      </div>
+      <div class="plate-viewport">
+        <img id="plate-img" src="./plates/or96_tiandihui.png" alt="Archival diagnostic plate">
+      </div>
+      <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <span id="orient-status" class="kv">VIEWING: 180° INVERTED (AS ORIGINALLY SCANNED)</span>
+        <button type="button" id="flip-btn" class="cinnabar-btn" onclick="toggleFlip()">↻ Upright 180° Scan / 扶正识读</button>
+      </div>
+    </div>
+
+    <div class="dossier-box">
+      <div id="p-shelf" class="kv">SHELFMARK: WELLCOME OR CHINESE, 96 (L0020829 · CC BY 4.0)</div>
+      <div id="p-before" class="kv">CATALOGUE BEFORE: "Chinese cloth... seems to be a charm as used in Taoist rituals" (undated)</div>
+      <div id="p-verdict" class="verdict-title">RESTORED: Qing Tiandihui / Hongmen Cloth Initiation Diploma (洪門腰憑布票)</div>
+      <div id="p-quote" class="quote-cn">
+        「腰平詩」·「拆洪詩：三條大路通長江，二十一年禾一字江，盤古初開分八卦，洪兒謹記便收藏（氵+廿+一+八 = 洪）」·「招軍牌：復回故国，戰滅清朝」
+      </div>
+      <p id="p-notes" style="margin:8px 0 0; font-size:0.93rem;">
+        Mounted 180° upside-down along its primary reading axis. Uprighting reveals the octagonal <em>Hongshuntang</em> seal, the Red Flower Pavilion shrine to founders Chen Jinnan and Hong Wanchang, Five Lodges banners (彪·壽·合·和·同), and the Four Gatekeepers of Muyang City. Forwarded to Wellcome Collections Information (Dec 2026).
+      </p>
+    </div>
+  </div>
+
+  <h2>
+    <span>II. Live 3D IAU 1976 28-Lunar-Mansion Precession &amp; Luopan Dial (二十八宿赤道岁差仪)</span>
+    <span class="sec-tag">BLADE 5 · HIPPARCOS J2000.0 DETERMINATIVE STARS (-200 CE .. 1950 CE)</span>
+  </h2>
+  <div class="grid-2">
+    <div class="svg-wrap">
+      <svg id="luopan-svg" viewBox="0 0 460 460" width="100%" style="max-width:420px; height:auto;" role="img" aria-label="28 Lunar Mansions Equatorial Precession Ring"></svg>
+    </div>
+    <div class="dossier-box">
+      <div class="kv">REAL-TIME EQUATORIAL PRECESSION (LIESKE 1979 / IAU 1976)</div>
+      <div class="slider-row">
+        <span>-200 CE</span>
+        <input type="range" id="epoch-slider" min="-200" max="1950" value="1202" oninput="updatePrecession(this.value)">
+        <span>1950 CE</span>
+      </div>
+      <div class="btn-group" style="margin-bottom:12px;">
+        <button type="button" onclick="setEpoch(-104)">104 BCE 太初曆</button>
+        <button type="button" onclick="setEpoch(1068)">1068 宋熙寧</button>
+        <button type="button" onclick="setEpoch(1202)">1202 觜參赤經交點</button>
+        <button type="button" onclick="setEpoch(1280)">1280 郭守敬授時曆</button>
+        <button type="button" onclick="setEpoch(1800)">1800 清代徽盤</button>
+      </div>
+      <div id="luopan-readout" class="term-panel"></div>
+      <p style="margin:10px 0 0; font-size:0.89rem; color:var(--muted);">
+        Because <strong>觜宿 (λ Ori, Dec +9.93°)</strong> and <strong>參宿 (δ Ori, Dec −0.30°)</strong> sit at different declinations, Earth's axial precession drives their right-ascension separation Δα(觜→參) across zero in <strong>1202 CE</strong>—shrinking 觜 from 2+ du in the Han to 0.05 du in 1280 CE before inverting their sky order (觜參易位), while geomantic compasses like Wellcome <code>A642257</code> preserved the canonical <code>觜半 (0.50) + 參九半 (9.50)</code> ring summing to exact <code>365.250000</code> Chinese du.
+      </p>
+    </div>
+  </div>
+
+  <h2>
+    <span>III. Live [TPQ, TAQ] Reign × 60-Jiazi × Imperial Taboo Solver (避讳与干支年代法庭)</span>
+    <span class="sec-tag">BLADE 2 · SEXAGENARY CONGRUENCE &amp; CITATION LOWER-BOUND SOLVER</span>
+  </h2>
+  <div class="grid-2">
+    <div class="dossier-box">
+      <div class="kv">LOAD VERIFIED ARCHIVAL CASE PRESET:</div>
+      <div class="btn-group" style="margin:6px 0 12px;">
+        <button type="button" onclick="loadCase(0)">Wellcome MS 99 百苗圖</button>
+        <button type="button" onclick="loadCase(1)">Berlin 8255 梧州圍城</button>
+        <button type="button" onclick="loadCase(2)">Bodleian d.27 管窺輯要</button>
+        <button type="button" onclick="loadCase(3)">Wellcome Or 39 達生編</button>
+        <button type="button" onclick="loadCase(4)">Forgery Trap 偽造干支</button>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label for="sel-reign">Colophon Reign (年號)</label>
+          <select id="sel-reign" onchange="solveDate()">
+            <option value="">(None / Undated)</option>
+            <option value="嘉靖">嘉靖 Jiajing (1522)</option>
+            <option value="萬曆">萬曆 Wanli (1573)</option>
+            <option value="順治">順治 Shunzhi (1644)</option>
+            <option value="康熙">康熙 Kangxi (1662)</option>
+            <option value="雍正">雍正 Yongzheng (1723)</option>
+            <option value="乾隆">乾隆 Qianlong (1736)</option>
+            <option value="嘉慶">嘉慶 Jiaqing (1796)</option>
+            <option value="道光">道光 Daoguang (1821)</option>
+            <option value="咸豐">咸豐 Xianfeng (1851)</option>
+            <option value="光緒">光緒 Guangxu (1875)</option>
+          </select>
+        </div>
+        <div>
+          <label for="inp-yr">Reign Year (紀年 &gt;= 1)</label>
+          <input type="number" id="inp-yr" min="1" max="61" value="7" onchange="solveDate()">
+        </div>
+        <div>
+          <label for="sel-jz">Stated 60-Jiazi (題記干支)</label>
+          <select id="sel-jz" onchange="solveDate()">
+            <option value="">(Not stated)</option>
+            <option value="癸巳">癸巳 Guisi</option>
+            <option value="癸卯">癸卯 Guimao</option>
+            <option value="丁巳">丁巳 Dingsi</option>
+            <option value="庚戌">庚戌 Gengxu</option>
+            <option value="甲子">甲子 Jiazi</option>
+          </select>
+        </div>
+        <div>
+          <label for="sel-taboo">Observed Taboo Avoidance (避諱改字)</label>
+          <select id="sel-taboo" onchange="solveDate()">
+            <option value="">(None observed)</option>
+            <option value="玄">避「玄」→ 元 (康熙 &gt;= 1662)</option>
+            <option value="胤">避「胤」→ 允 (雍正 &gt;= 1723)</option>
+            <option value="弘">避「弘」→ 宏 (乾隆 &gt;= 1736)</option>
+            <option value="寧">避「寧」→ 寕 U+5BD5 (道光 &gt;= 1821)</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label for="sel-cite">Cited Printed Base Text (引書刊刻下限)</label>
+        <select id="sel-cite" onchange="solveDate()">
+          <option value="">(None)</option>
+          <option value="魯府禁方:1594">《魯府禁方》 Lufu jinfang (printed 1594 CE)</option>
+          <option value="管窺輯要:1653">《管窺輯要》 Huang Ding, Guankui jiyao (Shunzhi 10 = 1653 CE)</option>
+          <option value="達生編:1715">《達生編》 Dasheng bian (Kangxi 54 = 1715 CE)</option>
+          <option value="本草從新:1757">《本草從新》 Bencao congxin / Shanxi 潞參 (1757 CE)</option>
+          <option value="醫林改錯:1830">《醫林改錯》 Wang Qingren, Yilin gaicuo (1830 CE)</option>
+        </select>
+      </div>
+    </div>
+    <div>
+      <div id="date-console" class="term-panel"></div>
+      <table>
+        <thead>
+          <tr><th>Archive</th><th>Shelfmark</th><th>Catalogue Before → Forensic Verdict</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Wellcome</td><td class="shelf-col">Or MS 99</td><td>Blind leaf → <strong>1821–1911 CE</strong> Guizhou <em>Baimiao tu</em> (威寕 taboo)</td></tr>
+          <tr><td>Wellcome</td><td class="shelf-col">L0039753–60</td><td>8 loose charms → Reunited codex <strong>《產科天醫符二十四道》</strong></td></tr>
+          <tr><td>Berlin SBB</td><td class="shelf-col">Unschuld 8239</td><td>OPAC <code>1894</code> → Cover colophon <strong>18 Oct 1893 CE</strong> (光緒癸巳重陽)</td></tr>
+          <tr><td>Bodleian</td><td class="shelf-col">MS.Chin.d.27</td><td>TEI <code>Ming (&lt;1644)</code> → Copies 1653 print, <strong>Qing TPQ &gt;= 1653 CE</strong></td></tr>
+          <tr><td>Bodleian</td><td class="shelf-col">MS.Chin.d.77</td><td>Uncatalogued → <strong>April 1902</strong> Hubei Mianyang missionary murder petition</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer>
+    <span>Author: Jason Yao (@y22t19053, Independent Researcher) · Code: GNU AGPL-3.0-only · Data &amp; Plates: CC BY-SA 4.0</span>
+    <span>Zero external scripts · Zero tracking · Deterministic client-side math</span>
+  </footer>
+</main>
+
+<script>
+const PLATES = {
+  or96: {
+    img: "./plates/or96_tiandihui.png",
+    startInverted: true,
+    shelf: "SHELFMARK: WELLCOME OR CHINESE, 96 (L0020829 · CC BY 4.0)",
+    before: 'CATALOGUE BEFORE: "Chinese cloth... seems to be a charm as used in Taoist rituals" (undated)',
+    verdict: "RESTORED: Qing Tiandihui / Hongmen Cloth Initiation Diploma (洪門腰憑布票)",
+    quote: "「腰平詩」·「拆洪詩：三條大路通長江，二十一年禾一字江，盤古初開分八卦，洪兒謹記便收藏（氵+廿+一+八 = 洪）」·「招軍牌：復回故国，戰滅清朝」",
+    notes: "Mounted 180° upside-down in the original library scan. Uprighting reveals the octagonal Hongshuntang seal, the Red Flower Pavilion shrine to founders Chen Jinnan and Hong Wanchang, Five Lodges banners (彪·壽·合·和·同), and the Four Gatekeepers of Muyang City."
+  },
+  sbb8255: {
+    img: "./plates/sbb8255_wuzhou1857.png",
+    startInverted: false,
+    shelf: "SHELFMARK: STAATSBIBLIOTHEK ZU BERLIN · SLG. UNSCHULD 8255 (PPN3346230961 · PDM 1.0)",
+    before: 'CATALOGUE BEFORE: "[醫方卷子之一]" (undated, unattributed medical scroll)',
+    verdict: "DATED & ATTRIBUTED: TPQ >= 1857 CE (咸豐丁巳) Wuzhou 100-Day Siege Eyewitness Scroll by Zhang Qihan (張其翰)",
+    quote: "「咸豐丁巳，廣西梧州被圍百餘日，余宗人振郎及廣州賈客七人同在城中，食盡，取草根、樹皮、粗紙、皮靴等物充饑……若驟行食飯，則腸胃乾枯，必不能容，反致傷命。張其翰識。」",
+    notes: "First-person survival account from the 1857 Dacheng-Kingdom siege of Wuzhou, complete with a clinically accurate refeeding-syndrome warning advising survivors to sip thin congee before solid rice."
+  },
+  sbb8070: {
+    img: "./plates/sbb8070_zhuyou_key.png",
+    startInverted: false,
+    shelf: "SHELFMARK: STAATSBIBLIOTHEK ZU BERLIN · SLG. UNSCHULD 8070 (PPN3346230058 · PDM 1.0)",
+    before: 'CATALOGUE BEFORE: "祝由科" (238 ritual healing talismans, structural rule unnoted)',
+    verdict: "DECODED: Explicit Ming-Qing Zhuyou Radical-Cipher Construction Key (尚將食兵組符總訣)",
+    quote: "「其訣：以『尚』字為將，『食』字為兵，各字為病，以一將一兵而驅一病也……宋熙寕［U+5BD5 避道光旻寧諱］戊申年冬月」",
+    notes: "Extracts the exact three-part grapheme rule encoding target symptom characters inside Zhuyou shisan ke talismans, alongside Daoguang imperial taboo orthography confirming post-1821 transcription."
+  }
+};
+
+let currentKey = "or96";
+let isInverted = true;
+
+function renderPlateState() {
+  const img = document.getElementById("plate-img");
+  img.style.transform = isInverted ? "rotate(180deg)" : "rotate(0deg)";
+  document.getElementById("orient-status").textContent = isInverted
+    ? "VIEWING: 180° INVERTED (AS ORIGINALLY SCANNED)"
+    : "VIEWING: UPRIGHTED 0° PRIMARY READING AXIS";
+  document.getElementById("flip-btn").textContent = isInverted
+    ? "↻ Upright 180° Scan / 扶正识读"
+    : "↺ Show 180° Inverted Scan / 还原倒置原貌";
+}
+
+function selectPlate(key) {
+  currentKey = key;
+  const p = PLATES[key];
+  ["or96", "sbb8255", "sbb8070"].forEach(k => {
+    document.getElementById("tab-" + k).classList.toggle("active", k === key);
+  });
+  document.getElementById("plate-img").src = p.img;
+  document.getElementById("p-shelf").textContent = p.shelf;
+  document.getElementById("p-before").textContent = p.before;
+  document.getElementById("p-verdict").textContent = p.verdict;
+  document.getElementById("p-quote").textContent = p.quote;
+  document.getElementById("p-notes").textContent = p.notes;
+  isInverted = p.startInverted;
+  renderPlateState();
+}
+
+function toggleFlip() {
+  isInverted = !isInverted;
+  renderPlateState();
+}
+
+// Blade 5: Exact 3D IAU 1976 Lieske Equatorial Precession across 28 Determinative Stars
+const STARS_J2000 = [
+  ["角", 13.41988, -11.1613, 12.75], ["亢", 14.21538, -10.2742, 9.50], ["氐", 14.84795, -16.0418, 16.25],
+  ["房", 15.98087, -26.1141, 5.50], ["心", 16.35327, -25.5928, 6.25], ["尾", 16.86464, -38.0474, 18.00],
+  ["箕", 18.09684, -30.4241, 9.50], ["斗", 18.76097, -26.9908, 23.75], ["牛", 20.35011, -14.7815, 7.00],
+  ["女", 20.79404, -9.4958, 11.00], ["虛", 21.52598, -5.5712, 9.00], ["危", 22.09640, -0.3199, 16.00],
+  ["室", 23.07935, 15.2053, 18.25], ["壁", 0.22060, 15.1836, 9.75], ["奎", 0.78897, 24.2672, 18.00],
+  ["婁", 1.91073, 20.8080, 12.75], ["胃", 2.72421, 27.7072, 15.25], ["昴", 3.74844, 24.1133, 11.00],
+  ["畢", 4.47688, 19.1804, 16.50], ["觜", 5.58583, 9.9342, 0.50], ["參", 5.53344, -0.2991, 9.50],
+  ["井", 6.38318, 22.5136, 30.25], ["鬼", 8.52658, 18.0941, 2.00], ["柳", 8.62756, 5.7038, 13.50],
+  ["星", 9.45979, -8.6586, 6.75], ["張", 9.85804, -14.8466, 17.75], ["翼", 10.99606, -18.2988, 20.25],
+  ["軫", 12.26343, -17.5419, 18.75]
+];
+
+function precessRA(raH, decD, yr) {
+  const t = (yr - 2000.0) / 100.0;
+  const zeta = ((2306.2181 * t + 0.30188 * t * t + 0.017998 * t * t * t) / 3600.0) * Math.PI / 180.0;
+  const z = ((2306.2181 * t + 1.09468 * t * t + 0.018203 * t * t * t) / 3600.0) * Math.PI / 180.0;
+  const theta = ((2004.3109 * t - 0.42665 * t * t - 0.041833 * t * t * t) / 3600.0) * Math.PI / 180.0;
+  const ra0 = (raH * 15.0) * Math.PI / 180.0;
+  const dec0 = decD * Math.PI / 180.0;
+  const a = Math.cos(dec0) * Math.sin(ra0 + zeta);
+  const b = Math.cos(theta) * Math.cos(dec0) * Math.cos(ra0 + zeta) - Math.sin(theta) * Math.sin(dec0);
+  let deg = ((Math.atan2(a, b) + z) * 180.0 / Math.PI) % 360.0;
+  return deg < 0 ? deg + 360.0 : deg;
+}
+
+function setEpoch(yr) {
+  document.getElementById("epoch-slider").value = yr;
+  updatePrecession(yr);
+}
+
+function updatePrecession(yrVal) {
+  const yr = parseInt(yrVal, 10);
+  const scale = 365.25 / 360.0;
+  const ras = STARS_J2000.map(s => ({ name: s[0], ra: precessRA(s[1], s[2], yr), canon: s[3] }));
+  let widths = [];
+  for (let i = 0; i < 28; i++) {
+    let diff = (ras[(i + 1) % 28].ra - ras[i].ra) % 360.0;
+    if (diff < 0) diff += 360.0;
+    if (ras[i].name === "觜" && diff > 180.0) diff -= 360.0;
+    widths.push({ name: ras[i].name, ra: ras[i].ra, du: diff * scale, canon: ras[i].canon });
+  }
+  const zui = widths[19], shen = widths[20];
+  const canonSum = widths.reduce((a, x) => a + x.canon, 0);
+
+  // Relax label angles around circle so adjacent narrow mansions (觜/參, 鬼/柳, 房/心) never overlap
+  let sorted = widths.map((m, idx) => ({ ...m, idx, lblDeg: m.ra })).sort((a, b) => a.ra - b.ra);
+  const minSep = 7.4;
+  for (let pass = 0; pass < 18; pass++) {
+    for (let i = 0; i < 28; i++) {
+      let j = (i + 1) % 28;
+      let gap = sorted[j].lblDeg - sorted[i].lblDeg;
+      if (j === 0) gap += 360.0;
+      if (gap < minSep) {
+        let push = (minSep - gap) * 0.5;
+        sorted[i].lblDeg -= push;
+        sorted[j].lblDeg += push;
+      }
+    }
+  }
+
+  const cx = 230, cy = 230;
+  let svg = `<circle cx="${cx}" cy="${cy}" r="218" fill="#f5efe4" stroke="#1b1714" stroke-width="2"/>`;
+  svg += `<circle cx="${cx}" cy="${cy}" r="168" fill="none" stroke="#8b7355" stroke-width="1"/>`;
+  svg += `<circle cx="${cx}" cy="${cy}" r="126" fill="none" stroke="#1b1714" stroke-width="1.2"/>`;
+  svg += `<circle cx="${cx}" cy="${cy}" r="74" fill="#ebe2d1" stroke="#1b1714" stroke-width="1.5"/>`;
+
+  sorted.forEach((m, sIdx) => {
+    const radTrue = (m.ra - 90.0) * Math.PI / 180.0;
+    const radLbl = (m.lblDeg - 90.0) * Math.PI / 180.0;
+    const isZS = (m.name === "觜" || m.name === "參");
+    const rText = (sIdx % 2 === 0) ? 196 : 181;
+    const x1 = cx + 126 * Math.cos(radTrue), y1 = cy + 126 * Math.sin(radTrue);
+    const x2 = cx + 164 * Math.cos(radTrue), y2 = cy + 164 * Math.sin(radTrue);
+    const x3 = cx + (rText - 11) * Math.cos(radLbl), y3 = cy + (rText - 11) * Math.sin(radLbl);
+    const tx = cx + rText * Math.cos(radLbl), ty = cy + rText * Math.sin(radLbl);
+    const col = isZS ? "#9b241c" : "#8b7355";
+    svg += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-width="${isZS ? 2.2 : 1.0}"/>`;
+    svg += `<line x1="${x2.toFixed(1)}" y1="${y2.toFixed(1)}" x2="${x3.toFixed(1)}" y2="${y3.toFixed(1)}" stroke="${col}" stroke-width="0.75" stroke-dasharray="2,1.5"/>`;
+    svg += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="${isZS ? 15.5 : 13.5}" font-weight="${isZS ? '700' : '600'}" fill="${isZS ? '#9b241c' : '#1b1714'}">${m.name}</text>`;
+  });
+
+  const labelYr = yr < 0 ? `${Math.abs(yr)} BCE` : `${yr} CE`;
+  const isZero = Math.abs(zui.du) <= 0.03;
+  const cleanZui2 = Math.abs(zui.du) < 0.005 ? "0.00" : zui.du.toFixed(2);
+  const badgeVerdict = isZero ? "赤經重合!" : (zui.du > 0 ? "先觜後參" : "觜參易位!");
+  svg += `<text x="${cx}" y="${cy - 19}" text-anchor="middle" font-family="monospace" font-size="14.5" font-weight="700" fill="#9b241c">${labelYr}</text>`;
+  svg += `<text x="${cx}" y="${cy + 3}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1b1714">觜 ${cleanZui2} 古度</text>`;
+  svg += `<text x="${cx}" y="${cy + 24}" text-anchor="middle" font-size="12.5" fill="${isZero || zui.du < 0 ? '#9b241c' : '#5b5145'}">${badgeVerdict}</text>`;
+  document.getElementById("luopan-svg").innerHTML = svg;
+
+  const stateMsg = isZero
+    ? "EXACT RA ZERO-CROSSING (觜參赤經重合曆元!)"
+    : (zui.du > 0 ? "Traditional order holds (RA[觜] < RA[參]: 先觜後參)" : "INVERTED ON SKY (RA[參] < RA[觜]: 觜參易位 — post-1202 CE)");
+  const zui4 = Math.abs(zui.du) < 0.00005 ? "0.0000" : `${zui.du > 0 ? "+" : ""}${zui.du.toFixed(4)}`;
+  document.getElementById("luopan-readout").innerHTML =
+    `<div class="term-row"><span class="term-k">Epoch T</span><span class="term-v">${labelYr}</span></div>` +
+    `<div class="term-row"><span class="term-k">觜宿 (λ→δ Ori)</span><span class="term-v">${zui4} du (A642257 rim: 0.50 du)</span></div>` +
+    `<div class="term-row"><span class="term-k">參宿 (δ Ori→μ Gem)</span><span class="term-v">+${shen.du.toFixed(4)} du (A642257 rim: 9.50 du)</span></div>` +
+    `<div class="term-row"><span class="term-k">Order Verdict</span><span class="term-v hi">${stateMsg}</span></div>` +
+    `<div class="term-row"><span class="term-k">A642257 Closure</span><span class="term-v">${canonSum.toFixed(6)} / 365.250000 du (residual 0.00)</span></div>`;
+}
+
+// Blade 2: [TPQ, TAQ] Reign x 60-Jiazi x Taboo Solver
+const STEMS = "甲乙丙丁戊己庚辛壬癸", BRANCHES = "子丑寅卯辰巳午未申酉戌亥";
+const REIGNS = { "嘉靖":1522,"萬曆":1573,"順治":1644,"康熙":1662,"雍正":1723,"乾隆":1736,"嘉慶":1796,"道光":1821,"咸豐":1851,"光緒":1875 };
+const TABOOS = { "玄":["康熙玄燁",1662], "胤":["雍正胤禛",1723], "弘":["乾隆弘曆",1736], "寧":["道光旻寧 (改寕 U+5BD5)",1821] };
+const CASES = [
+  { reign:"雍正", yr:7, jz:"", taboo:"寧", cite:"", note:"Wellcome Or MS 99 (百苗圖·猓玀): text cites 雍正七年 (1729) while writing 威寕 (avoiding Daoguang's personal name 旻寧) under Qing 國朝 -> [1821, 1911] CE." },
+  { reign:"咸豐", yr:7, jz:"丁巳", taboo:"", cite:"", note:"Berlin Slg. Unschuld 8255 (呂祖救飢符): colophon 咸豐丁巳廣西梧州被圍百餘日 verified congruent with 1857 CE -> TPQ >= 1857 CE." },
+  { reign:"", yr:1, jz:"", taboo:"", cite:"管窺輯要:1653", note:"Oxford Bodleian MS.Chin.d.27: catalogued as 'Ming (<1644)', but Ch. 1 copies Huang Ding's Guankui jiyao (prefaced Shunzhi 10 = 1653 CE) -> Qing copy, TPQ >= 1653 CE." },
+  { reign:"道光", yr:23, jz:"癸卯", taboo:"", cite:"達生編:1715", note:"Wellcome Or 39 (L0020814): 道光二十三年歲次癸卯 = 1843 CE (60-Jiazi congruent), reprinting 1715 Dasheng bian." },
+  { reign:"康熙", yr:10, jz:"甲子", taboo:"", cite:"", note:"Synthetic Forgery Trap: 康熙十年 = 1671 CE (辛亥), contradicting stated 甲子 (1684 CE) -> JIAZI_CONFLICT flagged!" }
+];
+
+function yearToJiazi(y) {
+  const idx = ((y - 4) % 60 + 60) % 60;
+  return STEMS[idx % 10] + BRANCHES[idx % 12];
+}
+
+let activeNote = CASES[0].note;
+function loadCase(i) {
+  const c = CASES[i];
+  document.getElementById("sel-reign").value = c.reign;
+  document.getElementById("inp-yr").value = c.yr;
+  document.getElementById("sel-jz").value = c.jz;
+  document.getElementById("sel-taboo").value = c.taboo;
+  document.getElementById("sel-cite").value = c.cite;
+  activeNote = c.note;
+  solveDate(true);
+}
+
+function solveDate(keepNote) {
+  if (!keepNote) activeNote = "Custom parameter evaluation.";
+  const reign = document.getElementById("sel-reign").value;
+  const yr = Math.max(1, parseInt(document.getElementById("inp-yr").value || "1", 10));
+  const jz = document.getElementById("sel-jz").value;
+  const taboo = document.getElementById("sel-taboo").value;
+  const cite = document.getElementById("sel-cite").value;
+
+  let tpq = null, taq = 1911, ok = true, logs = [];
+  if (cite) {
+    const [bk, cy] = cite.split(":");
+    const n = parseInt(cy, 10);
+    tpq = tpq === null ? n : Math.max(tpq, n);
+    logs.push(`Quotes《${bk}》→ TPQ >= ${n} CE`);
+  }
+  if (reign && REIGNS[reign]) {
+    const greg = REIGNS[reign] + yr - 1;
+    const expJz = yearToJiazi(greg);
+    if (jz && jz !== expJz) {
+      ok = false;
+      logs.push(`CONFLICT: ${reign}${yr}年 = ${greg} CE (${expJz}), contradicts stated ${jz}!`);
+    } else {
+      tpq = tpq === null ? greg : Math.max(tpq, greg);
+      logs.push(`${reign}${yr}年 = ${greg} CE (${expJz}${jz ? " == " + jz + " OK" : ""}) → TPQ >= ${greg} CE`);
+    }
+  }
+  if (taboo && TABOOS[taboo]) {
+    const [emp, ty] = TABOOS[taboo];
+    tpq = tpq === null ? ty : Math.max(tpq, ty);
+    logs.push(`Avoids '${taboo}' (${emp}) → TPQ >= ${ty} CE`);
+  }
+  const boundStr = !ok ? "INCONSISTENT / FORGED COLOPHON" : `[${tpq !== null ? tpq : "unbounded"}, ${taq}] CE`;
+  document.getElementById("date-console").innerHTML =
+    `<div class="term-row"><span class="term-k">Verdict</span><span class="term-v hi">${boundStr}</span></div>` +
+    `<div class="term-row"><span class="term-k">Witnesses</span><span class="term-v">${logs.length ? logs.join("<br>") : "(Select a reign, taboo, or cited work)"}</span></div>` +
+    `<div class="term-row"><span class="term-k">Case Note</span><span class="term-v">${activeNote}</span></div>`;
+}
+
+renderPlateState();
+updatePrecession(1202);
+loadCase(0);
+</script>
+</body>
+</html>

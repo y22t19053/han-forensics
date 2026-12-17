@@ -3,7 +3,7 @@
 ![han-forensics Archival Forensics Triptych](docs/hero_forensics_triptych.png)
 
 **License**: Code under **`GNU AGPL-3.0-only`** | Reconciled Archival Errata & Zero-EXIF Plates under **`CC BY-SA 4.0`**  
-**Author**: **Jason Yao** (`@y22t19053`, Independent Researcher) · Companion Primary-Source Vault: **[`open-silkroad-eastasian-rare-texts` (`v2.0.0`)](https://github.com/y22t19053/open-silkroad-eastasian-rare-texts)** (Zenodo DOI: [`10.5281/zenodo.25128423`](https://doi.org/10.5281/zenodo.25128423))
+**Author**: **Jason Yao** (`@y22t19053`, Independent Researcher) · **Live Interactive Exhibition & Browser Forensics Bench**: **[`y22t19053.github.io/han-forensics`](https://y22t19053.github.io/han-forensics/)** · Companion Vault: **[`open-silkroad-eastasian-rare-texts` (`v2.0.0`)](https://github.com/y22t19053/open-silkroad-eastasian-rare-texts)** (Zenodo DOI: [`10.5281/zenodo.25128423`](https://doi.org/10.5281/zenodo.25128423))
 
 ## 10-Second Zero-Install Try-It (Pure Python 3.10+ `stdlib`, Zero Paid APIs)
 
