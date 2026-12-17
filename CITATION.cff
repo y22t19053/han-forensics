@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use han-forensics or its reconciled archival catalog errata, please cite it as below."
+title: "han-forensics: Project Breaking Ground Computational Codicology, Traditional Medicine & Five-Arts Manuscript Forensics Engine"
+version: "1.1.0"
+date-released: "2026-12-17"
+license: "AGPL-3.0-only"
+repository-code: "https://github.com/y22t19053/han-forensics"
+authors:
+  - family-names: "Yao"
+    given-names: "Jason"
+keywords:
+  - "Chinese manuscripts"
+  - "Traditional Chinese Medicine"
+  - "Five Arts"
+  - "IIIF codicology"
+  - "Guangyun phonology"

@@ -1,0 +1,15 @@
+han-forensics — Computational Codicology, Phonological SAT Court & Prose Entropy Engine
+Copyright (C) 2026 Jason Yao (@y22t19053)
+
+1. Source Code License (SPDX-License-Identifier: AGPL-3.0-only):
+   All software source code, CLI tools, solvers, and web/network services in this
+   repository are licensed strictly under the GNU Affero General Public License v3.0
+   only (see LICENSE). Any party deploying a modified or unmodified version over a
+   network or SaaS wrapper must make the complete corresponding source code freely
+   available under AGPL-3.0-only.
+
+2. Archival Errata Ledgers & Reconciled Catalog Data (CC BY-SA 4.0):
+   The reconciled bibliographic tables and curatorial errata ledgers under
+   benchmarks/wellcome_83/ are licensed under Creative Commons Attribution-ShareAlike
+   4.0 International (CC BY-SA 4.0). Academic, museum, and library reuse is warmly
+   welcomed with attribution to Jason Yao (han-forensics, 2026).
