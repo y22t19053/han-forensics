@@ -9,9 +9,9 @@ Author: **Jason Yao** (`@y22t19053`)
 
 Tens of thousands of Chinese and East Asian manuscripts sit digitized in overseas libraries under "Uncatalogued" or "Undated" labels—caught in the gap between Western cataloguing systems and classical philology. We keep our approach small, open, and verifiable: lightweight scripts and multimodal tools handle the heavy lifting of IIIF retrieval and candidate search, while every identification is clinched word-for-word against printed primary editions, leaving genuine uncertainties unmarked rather than guessed. Instead of locking findings behind slow journal queues, we ship curator-ready cataloguing tables, single-focus diagnostic crops, and reproducible open-source tools—so nameless overseas manuscripts return to light and fellow researchers can build straight from verified ground.
 
-## Architecture: Four Deterministic Engines on One Spine
+## Architecture: Five Deterministic Engines on One Spine
 
-`han-forensics` (`v1.1.0`, **Project Breaking Ground / 破土计划**) unites four zero-fee computational philology and archival forensics engines:
+`han-forensics` (`v1.2.0`, **Project Breaking Ground / 破土计划**) unites five zero-fee computational philology and archival forensics engines:
 
 1. **Blade 1 (`han_forensics.codicology` — 写印拓形制取证与散页拼合)**:
    - Normalizes heterogeneous museum shelfmarks (`Or 53` vs `Or (Chinese) 53`, `Or 45` vs `Or Chinese, 45(i)`, `Or 10` vs `Or 10i`) to collapse shattered single-page records back into unified physical volumes.
@@ -28,7 +28,12 @@ Tens of thousands of Chinese and East Asian manuscripts sit digitized in oversea
    - Classifies pre-modern texts across Traditional Medicine and the classical Five Arts (`山` Daoist liturgy/daoyin, `医` clinical formulas/materia medica/meridians, `命` natal stem-branch *guansha*, `相` Yangzhai geomancy, `卜` *tongshu* almanacs & temple medical divination lots), demonstrating that **`49 / 83` records (`59.0%`, `32 / 60` physical works = `53.3%`)** of Wellcome's undated corpus belong to the TCM & Five-Arts ecosystem.
    - Audits regional/chronological materia medica aliases (`潞參` `TPQ >= 1757`, Lingnan `紅棉花`, `抱木神`, `炮姜`, `馬百良` `TPQ >= 1822`), woodblock/bookhouse imprints (`宏盛堂藏板`, `永順堂`, `賈詠笙敬刊`, `上海掃葉山房校印`), Suzhou apothecary numerals, meridian acupoint vulgar variants (`足太陰脾經` 21 points & `九針`), and Western romanization traps (`玉田王清任著` mistaken for MS title; RTL `熊膽散毒丸` misread as `"Yu-kan szu ying"`).
 
-## Empirical Benchmarks Included in `v1.1.0`
+
+5. **Blade 5 (`han_forensics.luopan_astronomy` & `han_forensics.fangji_harvester` — 二十八宿赤道岁差罗盘定年器与四馆纯手抄 IIIF 采掘引擎)**:
+   - Full 3D IAU 1976 Lieske equatorial precession solver across all 28 Chinese Lunar Mansions (`-200..1950 CE`), proving the exact `1202 CE` `觜–參` RA zero-crossing and decoding Wellcome `A642257` (`L0045144`) across all 28 carved rim widths (`觜半=0.5, 鬼二=2.0, 星六太=6.75` -> exact `365.250000` du, `0.00` L1 residual) as an 18-ring Huizhou Xiuning *Sanhe + Lai Buyi Cuiguan* compass.
+   - Polite multi-archive IIIF v2/v3 pure-manuscript harvester (`Wellcome` × `Berlin Slg. Unschuld` `/dms/` anti-429 resolver × `Oxford Digital Bodleian` × `Paris BnF/IDP`), shipping **38** four-archive pure Five-Arts manuscripts (`16C`), **26** Wellcome Wave-2 blind slays (`Or 96` Tiandihui *Yaoping* cloth diploma, `MS 103` Yunnan album, `500 Arhats`), and **386** pre-1912 Public-Domain Berlin `Slg. Unschuld` manuscripts (`8070` *Zhuyou* `尚將食兵` key, `8911` *Yuanguang* scrying chain, `8239` `1893` dating fix).
+
+## Empirical Benchmarks Included in `v1.2.0`
 
 | Benchmark Suite | Dataset / Scope | Key Verified Finding | Reproducible Artifact / Command |
 | :--- | :--- | :--- | :--- |
